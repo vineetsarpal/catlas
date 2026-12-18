@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 async function download(page:Page,button:Locator,pane:'details'|'history'='details'){await (pane==='history'?openRecoveryHistory(page):openRecoveryDetails(page));const pending=page.waitForEvent('download');await button.click();return fs.readFile((await (await pending).path())!,'utf8');}
 const button=(page:Page,name:string|RegExp)=>page.getByRole('button',{name,exact:typeof name==='string'});
 const delivery=(page:Page)=>page.getByRole('region',{name:'Simulated RAS delivery',exact:true});
-async function choose(page:Page,id:string){await openRecoveryAssessment(page); await page.getByRole('combobox',{name:'Demonstration scenario',exact:true}).selectOption(id);await openRecoveryHistory(page); await expect(page.getByRole('region',{name:'Local history storage'})).toContainText('Saved locally');}
+// On mobile a completed evaluation closes the panel, so reopen History until the save is visible.
+async function choose(page:Page,id:string){await openRecoveryAssessment(page); await page.getByRole('combobox',{name:'Demonstration scenario',exact:true}).selectOption(id);await expect(async()=>{await openRecoveryHistory(page);await expect(page.getByRole('region',{name:'Local history storage'})).toContainText('Saved locally',{timeout:1000});}).toPass({timeout:10000});}
 async function review(page:Page,version:number){await openRecoveryDetails(page); await button(page,`Review evaluation v${version}`).click();return download(page,button(page,'Download reviewed JSON'));}
 async function archive(page:Page){return JSON.parse(await download(page,button(page,'Export raw local history'),'history'));}
 async function send(page:Page,outcome='accept'){await openRecoveryDetails(page); await delivery(page).getByRole('combobox').selectOption(outcome);await openRecoveryDetails(page); await delivery(page).getByRole('button',{name:'Send reviewed packet',exact:true}).click();}
