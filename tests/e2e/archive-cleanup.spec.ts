@@ -1,3 +1,4 @@
+import { openEvidence } from '../helpers/exposure-workspace';
 /// <reference path="../../services/exposure-archive/node_modules/@cloudflare/workers-types/index.d.ts" />
 import { openExport } from '../helpers/exposure-workspace';
 import { test, expect } from '@playwright/test';
@@ -75,7 +76,7 @@ test('private confirmed cleanup expires public originals while a saved local cas
  sourceGone=true;
  await page.getByRole('button',{name:'Events',exact:true}).click();await page.getByRole('button',{name:/Synthetic cleanup earthquake/}).click();
  const inspector=page.getByRole('complementary',{name:'Earthquake evidence inspector'});
- await expect(inspector).toContainText('removed by private archive cleanup');await expect(inspector).toContainText('Public earthquake source unavailable');
+ await openEvidence(page);await expect(inspector).toContainText('removed by private archive cleanup');await expect(inspector).toContainText('Public earthquake source unavailable');
  await page.getByRole('button',{name:'Saved',exact:true}).click();await page.getByRole('button',{name:'Open saved version 1',exact:true}).click();expect(await download()).toEqual(original);
  await page.reload();await page.getByRole('button',{name:'Saved',exact:true}).click();await page.getByRole('button',{name:'Open saved version 1',exact:true}).click();expect(await download()).toEqual(original);
  await sql(`DROP SCHEMA ${schema} CASCADE;`);

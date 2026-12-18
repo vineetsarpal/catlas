@@ -1,3 +1,4 @@
+import { openEvidence, openEvents } from '../helpers/exposure-workspace';
 import { test, expect } from '@playwright/test';
 import { createHash } from 'node:crypto';
 
@@ -18,7 +19,7 @@ test('a delayed assessment cannot replace a newer observation selected in Recove
   await page.getByRole('button', { name: 'Exposure', exact: true }).click();
   await page.getByRole('button', { name: /Assessment race earthquake/ }).click();
   const inspector = page.getByRole('complementary', { name: 'Earthquake evidence inspector' });
-  await expect(inspector).toContainText(artifacts.grid.sha256);
+  await openEvidence(page);await expect(inspector).toContainText(artifacts.grid.sha256);
   await page.evaluate(() => {
     const digest = crypto.subtle.digest.bind(crypto.subtle);
     let delayed = false;
@@ -31,7 +32,7 @@ test('a delayed assessment cannot replace a newer observation selected in Recove
       return digest(algorithm, data);
     };
   });
-  await inspector.getByRole('button', { name: 'Assess portfolio', exact: true }).click();
+  await openEvidence(page);await page.getByRole('button', { name: 'Assess portfolio', exact: true }).click();
   await expect.poll(() => page.evaluate(() => (window as DigestGate).assessmentDigestStarted)).toBe(true);
   await page.getByRole('button', { name: 'Recovery', exact: true }).click();
   const scenario = page.getByRole('combobox', { name: 'Demonstration scenario', exact: true });
@@ -40,8 +41,8 @@ test('a delayed assessment cannot replace a newer observation selected in Recove
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Synthetic');
   await page.evaluate(() => (window as DigestGate).releaseAssessmentDigest!());
   await page.getByRole('button', { name: 'Exposure', exact: true }).click();
-  await expect(page.getByRole('button', { name: /Assessment race earthquake/ })).toBeEnabled();
+  await openEvents(page);await expect(page.getByRole('button', { name: /Assessment race earthquake/ })).toBeEnabled();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Synthetic');
   await expect(page.getByTestId('exposure-count')).toHaveText('—');
-  await expect(inspector.getByRole('button', { name: 'Save investigation', exact: true })).toBeDisabled();
+  await openEvidence(page);await expect(page.getByRole('button', { name: 'Save investigation', exact: true })).toBeDisabled();
 });

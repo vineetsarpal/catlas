@@ -1,3 +1,4 @@
+import { openEvidence, openEvents } from '../helpers/exposure-workspace';
 import { test, expect, type Page } from '@playwright/test';
 const oldEvent={id:'historical-1906',aliases:['historical-1906'],name:'Historical same place',magnitude:7.8,latitude:35.7,longitude:-117.6,occurredAt:'1906-04-18T12:12:00.000Z',updatedAt:'2026-10-24T12:00:00.000Z',significance:1000};
 const pageResult={events:[],checkedAt:'2026-10-25T12:00:00.000Z',range:{start:'1906-04-01T00:00:00.000Z',end:'1906-04-30T23:59:59.999Z'},offset:0,limit:50,hasMore:false,completeness:'complete',rejected:0};
@@ -14,11 +15,11 @@ test('date area and magnitude search retains its public query while inspecting u
  await expect(page.getByRole('button',{name:/Historical same place/})).toBeVisible();
  expect(Object.fromEntries(searches.at(-1)!.searchParams)).toEqual({mode:'historical',significant:'false',offset:'0',start:'1906-04-01T00:00:00.000Z',end:'1906-04-30T23:59:59.999Z',minMagnitude:'6',maxMagnitude:'9',minLatitude:'30',maxLatitude:'40',minLongitude:'-125',maxLongitude:'-110'});
  await page.getByRole('button',{name:/Historical same place/}).click();
- await expect(page.getByRole('complementary',{name:'Earthquake evidence inspector'})).toContainText('No supported shaking evidence');
+ await openEvidence(page);await expect(page.getByRole('complementary',{name:'Earthquake evidence inspector'})).toContainText('No supported shaking evidence');
  await expect(page.getByRole('button',{name:'Assess portfolio',exact:true})).toBeDisabled();
  await expect(page.getByTestId('exposure-count')).toHaveText('—');
- await expect(page.getByText(/Retrieved query:.*1906-04-01/)).toBeVisible();
- const count=searches.length;await page.getByRole('button',{name:'Layers',exact:true}).click();await page.getByRole('button',{name:'Events',exact:true}).click();
+ await openEvents(page);await expect(page.getByText(/Retrieved query:.*1906-04-01/)).toBeVisible();
+ const count=searches.length;await page.getByRole('navigation',{name:'Investigation tools',exact:true}).getByRole('button',{name:'Layers',exact:true}).click();await page.getByRole('button',{name:'Events',exact:true}).click();
  await expect(page.getByLabel('Start date (UTC)')).toHaveValue('1906-04-01');expect(searches).toHaveLength(count);
  await expect(page.getByText(/Text filters only retrieved names/)).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -41,7 +42,7 @@ test('source ID finds supported historical evidence independently of structured 
  expect(query).toEqual({mode:'historical',offset:'0',eventId:'historical-1906'});expect(captures).toBe(0);
  await page.getByRole('button',{name:/Historical same place/}).click();
  const inspector=page.getByRole('complementary',{name:'Earthquake evidence inspector'});
- await expect(inspector).toContainText(artifacts.grid.sha256);await expect(inspector).toContainText('Retrospective');
+ await openEvidence(page);await expect(inspector).toContainText(artifacts.grid.sha256);await expect(inspector).toContainText('Retrospective');
  await expect(page.getByTestId('exposure-count')).toHaveText('—');
  await page.getByRole('button',{name:'Portfolio',exact:true}).click();await page.getByRole('button',{name:'Use demo portfolio',exact:true}).click();await page.getByRole('button',{name:'Exposure',exact:true}).click();
  await page.getByRole('button',{name:'Assess portfolio',exact:true}).click();
@@ -83,6 +84,6 @@ test('historical paging preserves the retrieved bounds, merges only source alias
  await page.getByRole('heading',{name:'Historical earthquakes',exact:true}).scrollIntoViewIfNeeded();
  await page.screenshot({path:`output/playwright/cat49-historical-form-${testInfo.project.name}.png`,fullPage:true});
  await page.getByLabel('End date (UTC)').fill('2000-01-02');fail=true;await page.getByRole('button',{name:'Search historical earthquakes',exact:true}).click();
- await expect(page.getByRole('alert')).toContainText('Previous successful results are retained');await expect(page.getByText(/Retrieved query:.*1906-04-01/)).toBeVisible();await expect(page.getByText(/Last successful retrieval:/)).toBeVisible();
+ await expect(page.getByRole('alert')).toContainText('Previous successful results are retained');await openEvents(page);await expect(page.getByText(/Retrieved query:.*1906-04-01/)).toBeVisible();await expect(page.getByText(/Last successful retrieval:/)).toBeVisible();
  fail=false;empty=true;await page.getByRole('button',{name:'Search historical earthquakes',exact:true}).click();await expect(page.getByText('No matching events in the retrieved results.',{exact:true})).toBeVisible();await expect(page.getByRole('alert')).toHaveCount(0);
 });

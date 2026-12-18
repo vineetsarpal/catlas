@@ -1,4 +1,4 @@
-import { openExport } from '../helpers/exposure-workspace';
+import { openExport, openEvidence } from '../helpers/exposure-workspace';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
@@ -38,11 +38,13 @@ test('keyboard recent and historical inspection, explicit revision and offline t
  const id=page.getByLabel('Source event ID',{exact:true});await id.focus();await page.keyboard.type(event.id);await keyboardActivate(page,page.getByRole('button',{name:'Search historical earthquakes',exact:true}));
  await expect(page.getByText(`Source ID ${event.id}`,{exact:false}).first()).toBeVisible();
  await keyboardActivate(page,page.getByRole('button',{name:/Ridgecrest Earthquake Sequence/}));
+ await keyboardActivate(page,page.getByRole('button',{name:/^Evidence [＋+−]$/,exact:true}));
  const inspector=page.getByRole('complementary',{name:'Earthquake evidence inspector'});await expect(inspector).toContainText(digest(grid));await expect(page.getByTestId('exposure-count')).toHaveText('—');
  await keyboardActivate(page,page.getByRole('button',{name:'Assess portfolio',exact:true}));await expect(page.getByTestId('exposure-count')).toHaveText('11');await keyboardActivate(page,page.getByRole('button',{name:'Save investigation',exact:true}));
  const v1=await downloadCase(page);expect(v1.envelope.rawEventJson).toBe(originalDetail.toString());
+ await openEvidence(page);
  await keyboardActivate(page,page.getByRole('button',{name:'Check source for updates',exact:true}));await expect(page.getByRole('region',{name:'Captured update to apply'})).toContainText('cat57-explicit-revised-product');expect((await downloadCase(page)).envelope).toEqual(v1.envelope);
- await keyboardActivate(page,page.getByRole('button',{name:'Apply selected evidence as new version',exact:true}));await keyboardActivate(page,page.getByRole('button',{name:'Save investigation',exact:true}));const v2=await downloadCase(page);
+ await openEvidence(page);await keyboardActivate(page,page.getByRole('button',{name:'Apply selected evidence as new version',exact:true}));await keyboardActivate(page,page.getByRole('button',{name:'Save investigation',exact:true}));const v2=await downloadCase(page);
  expect(v2.envelope.record).toMatchObject({caseId:v1.envelope.record.caseId,version:2,previousId:v1.envelope.record.id,portfolioHash:v1.envelope.record.portfolioHash,summary:{meetingThreshold:11,unknownIntensity:2,knownValueByCurrency:{USD:128000000}}});expect(v2.envelope.rawEventJson).toBe(revisedDetail.toString());
  // A ten-minute browser idle interval must not poll acquisition or maintenance.
  const beforeIdle=requests.length;await page.clock.fastForward(600_000);expect(requests).toHaveLength(beforeIdle);

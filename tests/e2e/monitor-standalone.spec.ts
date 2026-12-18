@@ -8,7 +8,7 @@ test('standalone hazard controls explain backend requirement and never request c
   await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
   if(testInfo.project.name==='desktop')await page.setViewportSize({width:1440,height:1200});
   await page.goto('/?mode=monitor');
-  await page.getByText('Layers',{exact:true}).click();
+  await page.getByRole('navigation',{name:'Monitor tools',exact:true}).getByRole('button',{name:'Layers',exact:true}).click();
   for(const label of ['Weather warnings','Reported fires & perimeters','Fire detections']){
     const toggle=page.getByRole('switch',{name:label,exact:true});
     await expect(toggle).toBeDisabled();await expect(toggle).not.toBeChecked();
@@ -18,7 +18,7 @@ test('standalone hazard controls explain backend requirement and never request c
   await expect(page.getByRole('region',{name:'Weather warnings display',exact:true})).toContainText('Weather warning feeds require the Catlas backend.');
   if(testInfo.project.name==='desktop')await page.getByRole('region',{name:'Fires',exact:true}).scrollIntoViewIfNeeded();
   if(testInfo.project.name==='desktop')await page.screenshot({path:'docs.local/verification/monitor-standalone-desktop.png',fullPage:true});
-  await page.getByText('Layers',{exact:true}).click();
+  await page.getByRole('navigation',{name:'Monitor tools',exact:true}).getByRole('button',{name:'Layers',exact:true}).click();
   if(!await page.getByRole('button',{name:'Feeds',exact:true}).isVisible())await page.getByRole('button',{name:'Monitor options',exact:true}).click();
   await page.getByRole('button',{name:'Feeds',exact:true}).click();
   const panel=page.getByRole('region',{name:'Live monitoring controls'});
