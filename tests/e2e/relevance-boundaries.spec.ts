@@ -1,3 +1,4 @@
+import { openEvidence } from '../helpers/exposure-workspace';
 import { mockArchiveUpdate } from '../helpers/archive-update';
 import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
@@ -129,8 +130,8 @@ test('an explicitly checked matching update participates in relevance before App
   await page.getByLabel('USGS event ID',{exact:true}).fill(below.id);
   await page.getByRole('button',{name:'Capture earthquake evidence',exact:true}).click();
   const inspector=page.getByRole('complementary',{name:'Earthquake evidence inspector'});
-  await expect(inspector).toContainText('Retained verified evidence remains available');
-  await expect(inspector.locator('code')).toHaveText(hash(`<shakemap_grid event_id="${below.id}" shakemap_version="${sourceRevision}" process_timestamp="${updatedAt}"><event event_id="${below.id}"/><grid_specification nlon="2" nlat="2"/><grid_field name="LON" index="1" units="dd"/><grid_field name="LAT" index="2" units="dd"/><grid_field name="MMI" index="3" units="intensity"/><grid_data>-118 36 6\n-117 36 6\n-118 35 6\n-117 35 6</grid_data></shakemap_grid>`));
+  await openEvidence(page);await expect(inspector).toContainText('Retained verified evidence remains available');
+  await openEvidence(page);await expect(inspector.locator('code')).toHaveText(hash(`<shakemap_grid event_id="${below.id}" shakemap_version="${sourceRevision}" process_timestamp="${updatedAt}"><event event_id="${below.id}"/><grid_specification nlon="2" nlat="2"/><grid_field name="LON" index="1" units="dd"/><grid_field name="LAT" index="2" units="dd"/><grid_field name="MMI" index="3" units="intensity"/><grid_data>-118 36 6\n-117 36 6\n-118 35 6\n-117 35 6</grid_data></shakemap_grid>`));
 });
 
 test('a fresh incompatible checked observation keeps a stale catalog unknown without borrowing its grid',async({page})=>{

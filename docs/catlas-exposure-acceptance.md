@@ -1,10 +1,24 @@
 # Hosted Exposure pilot acceptance
 
-**CAT-57 status: hosted release, restore and corrected scheduled verification completed; ready for Vineet’s activation review.** This document is the review package for [CAT-57](https://linear.app/vineetsarpal/issue/CAT-57/accept-the-hosted-exposure-pilot-for-activation), dated 2026-10-27. It separates observed hosted evidence from local verification and remaining hosted gates. It does not authorize provisioning, migration, deployment, cleanup, paid upgrades or activation.
+**CAT-57 status: activation remains pending.** The November 13 revalidation found three failed daily backup runs despite healthy recent recovery points. This document is the review package for [CAT-57](https://linear.app/vineetsarpal/issue/CAT-57/accept-the-hosted-exposure-pilot-for-activation), originally dated 2026-10-27. It separates observed hosted evidence from local verification and remaining hosted gates. It does not authorize provisioning, migration, deployment, cleanup, paid upgrades or activation.
 
 The [accepted implementation handoff](https://linear.app/vineetsarpal/document/past-event-exposure-implementation-handoff-and-acceptance-criteria-e789d4562f04) and final [CAT-44 operating decision](https://linear.app/vineetsarpal/issue/CAT-44/set-public-archive-deployment-capacity-and-recovery-boundaries) control scope. Request-driven acquisition, browser-local insured data, immutable investigation versions and complete case exports remain required. A scheduled recovery operation is maintenance; it must never become event discovery, event capture or a Neon keepalive.
 
-## Hosted follow-up — 2026-10-28
+## Read-only revalidation — 2026-11-13 Toronto / 2026-11-14 UTC
+
+Provider/API observations at 2026-11-14T01:41Z confirm Pages serves commit `30714676a4b3df12194798c0a1fa9f80fda89dce`. The served offline ZIP is 8,345,522 bytes, SHA-256 `8a14b494d3f3c68db0858802c2b8bb628cb5b7530b2fb3f6c6d35390b205fa42`, matching its served sidecar. These are hosted artifact observations; local browser tests use controlled public-source responses and do not establish a new hosted analyst walkthrough.
+
+The archive retains readable Ridgecrest evidence. Effective configuration remains 768,000,000 combined object bytes, a 256,000,000-byte recovery reserve, a 100,000,000-byte database guard, 100 captures/day, 20 maintenance mutations/day and only daily `0 6 * * *`. Application accounting reports 496,950,909 object bytes with 271,049,091 available, and 9,576,448 database bytes. Account-level R2 metrics report 483,727,971 published payload bytes; physical payload and conservative reserved accounting are different measures. Neither establishes accumulated provider request/compute quotas or billing.
+
+The latest complete snapshot was created 2026-11-13T06:00:59.636Z and completed at 06:01:05.327Z, about 19.7 hours old at observation. The inventory contains 15 complete points and one historical failed point. **There are no retained points for November 1–3.** Cloudflare metrics confirm exceptions at the three daily invocations, followed by success on November 4. The corresponding coordinator requests each took approximately 15 seconds; this is consistent with a dependency deadline, but the failing operation and root cause are not established. The gap between the October 31 and November 4 snapshots is about 96 hours, exceeding the 24-hour freshness target during that interval. Recent daily success does not erase that failure. These 16 elapsed days also do not prove 30 days of retention.
+
+All 34 original files in the independent workstation preservation copy match the current point's original hashes and lengths. The latest sealed manifest was then downloaded and its file checksum and embedded payload checksum verified. A self-contained local recovery namespace, schema and source-identity bundle was created and all 34 originals reverified after packaging: `docs.local/research/cat57-independent-recovery-20261114.tar`, 241,152,000 bytes, SHA-256 `a3a54f7a1a250dbeed3891c3da1ca19a78bddbff7c565ff3550570d44bfd9f16`. It contains no credentials or browser-local insured portfolios. This establishes a workstation copy of that complete point, not a separately backed-up workstation, an automatic independent-copy schedule or a new restore drill.
+
+Cloudflare rejected alert-policy inspection with HTTP 403 under the available credential. Neon account-usage credentials and connected browser access were unavailable. **Automatic notification delivery and cumulative Neon usage remain unverified; absence of access is not evidence that no alert policy exists.** Local test navigation now follows the collapsible evidence panel and retained hidden workspaces without weakening numeric, integrity, privacy or version assertions. All 80 affected desktop/mobile Exposure checks, eight focused Monitor checks and four extracted-package offline journeys passed after the repairs. These current local results are distinct from the historical hosted walkthrough.
+
+Private evidence: `docs.local/research/cat57-current-readonly.json`, `cat57-current-provider-metrics.json`, `cat57-backup-gap-metrics.json` and `cat57-current-served-assets.json`. No hosted configuration, data, resources or schedules changed during these observations. Before activation, diagnose the missed runs, verify failure/old-point notification delivery, review account usage and independent-copy coverage, and record Vineet's decision.
+
+## Hosted follow-up — 2026-10-28 (historical release evidence)
 
 Vineet authorized the coordinated release and disposable verification after approving the revised capacity. Main schema/runtime and Pages are deployed. The [hosted implementation report](../docs.local/research/2026-10-28-cat57-hosted-implementation.md) is the current evidence record; the dated ledger below preserves the preparation baseline.
 
@@ -14,7 +28,7 @@ The first real daily job failed while rereading a verified R2 object at its15-se
 
 Cloudflare idle-window request counts and sanitized live traces show no unattended main invocations in the measured windows. Database aggregate statistics cannot prove absolute query silence; no recurring query monitor was installed. Sampled memory is not a peak measurement. Long-run retention, Neon cumulative quota totals and automatic alert delivery remain explicit limitations.
 
-## Evidence ledger
+## Evidence ledger — pre-release baseline
 
 The dated reports below are retained locally under ignored `docs.local/research/`; they are private review material rather than files published in a fresh Git checkout. Their observations apply to the versions and resources named in each report. A passed local fixture is not a passed hosted exercise, and an older hosted proof is not acceptance of the current uncommitted release.
 
@@ -85,4 +99,4 @@ The following remain open until actual hosted evidence and Vineet's review are r
 - [X] Relevant Portfolio/Recovery/shared-event/schema and exact offline package regressions recorded for the reviewed candidate.
 - [ ] Vineet records activate / hold / reopen decision, accepted limitations, evidence/date and responsible operator.
 
-**Current decision: hosted verification completed; activation awaits Vineet’s review and explicit decision.** Local acceptance preparation and prior hosted proof evidence do not grant activation or resolve the outstanding hosted recovery targets.
+**Current decision: activation remains pending.** The November revalidation found a historical 96-hour recovery gap and could not verify alert delivery or cumulative Neon usage. Local acceptance preparation, current healthy reads and prior hosted proofs do not resolve those operational gates or grant activation.

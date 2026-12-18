@@ -1,3 +1,4 @@
+import { openEvidence } from '../helpers/exposure-workspace';
 import { openExport } from '../helpers/exposure-workspace';
 /// <reference path="../../services/exposure-archive/node_modules/@cloudflare/workers-types/index.d.ts" />
 import { test, expect } from '@playwright/test';
@@ -57,12 +58,12 @@ test('real archive HTTP boundaries recover visibly while frozen local evidence s
   await page.goto('/exposure.html');
   await page.getByRole('button', { name: /Availability fixture earthquake/ }).click();
   const inspector = page.getByRole('complementary', { name: 'Earthquake evidence inspector' });
-  await expect(inspector).toContainText('Public earthquake source unavailable');
+  await openEvidence(page);await expect(inspector).toContainText('Public earthquake source unavailable');
   await expect(page.getByTestId('exposure-count')).toHaveText('—');
   await expect(page.getByRole('button', { name: 'Assess portfolio', exact: true })).toBeDisabled();
   failure = null;
-  await inspector.getByRole('button', { name: 'Retry evidence retrieval', exact: true }).click();
-  await expect(inspector).toContainText('Original evidence verified');
+  await openEvidence(page);await inspector.getByRole('button', { name: 'Retry evidence retrieval', exact: true }).click();await expect(page.getByRole('button',{name:'Events',exact:true})).toHaveAttribute('aria-expanded','true');
+  await openEvidence(page);await expect(inspector).toContainText('Original evidence verified');
   const frozenHash = await inspector.locator('code').innerText();
   await page.getByRole('button', { name: 'Portfolio', exact: true }).click();
   await page.getByRole('button', { name: 'Use demo portfolio', exact: true }).click();
@@ -73,14 +74,14 @@ test('real archive HTTP boundaries recover visibly while frozen local evidence s
     failure = boundary;
     await page.getByRole('button', { name: 'Events', exact: true }).click();
     await page.getByRole('button', { name: /Availability fixture earthquake/ }).click();
-    await expect(inspector).toContainText(label);
-    await expect(inspector).toContainText(frozenHash);
-    await expect(inspector).not.toContainText('private');
-    await expect(inspector.getByText('Last failed check', { exact: true })).toBeVisible();
+    await openEvidence(page);await expect(inspector).toContainText(label);
+    await openEvidence(page);await expect(inspector).toContainText(frozenHash);
+    await openEvidence(page);await expect(inspector).not.toContainText('private');
+    await openEvidence(page);await expect(inspector.getByText('Last failed check', { exact: true })).toBeVisible();
     failure = null;
-    await inspector.getByRole('button', { name: 'Retry evidence retrieval', exact: true }).click();
-    await expect(inspector).toContainText('Original evidence verified');
-    await expect(inspector).toContainText(frozenHash);
+    await openEvidence(page);await inspector.getByRole('button', { name: 'Retry evidence retrieval', exact: true }).click();await expect(page.getByRole('button',{name:'Events',exact:true})).toHaveAttribute('aria-expanded','true');
+    await openEvidence(page);await expect(inspector).toContainText('Original evidence verified');
+    await openEvidence(page);await expect(inspector).toContainText(frozenHash);
     await page.getByRole('button', { name: 'Saved', exact: true }).click();
     await expect(page.locator('.atlas-catalog-panel .exposure-history li')).toHaveCount(1);
     await page.getByRole('button', { name: 'Open saved version 1', exact: true }).click();
@@ -95,16 +96,19 @@ test('real archive HTTP boundaries recover visibly while frozen local evidence s
     return JSON.parse(gunzipSync(await fs.readFile((await (await downloading).path())!)).toString());
   }
   const original = await exportedRecord();
-  await inspector.getByRole('button', { name: 'Check source for updates', exact: true }).click();
-  await expect(inspector.getByRole('region', { name: 'Source update check' })).toContainText('No newer evidence found');
+  await openEvidence(page);
+  await openEvidence(page);await inspector.getByRole('button', { name: 'Check source for updates', exact: true }).click();
+  await openEvidence(page);await expect(inspector.getByRole('region', { name: 'Source update check' })).toContainText('No newer evidence found');
   expect(await exportedRecord()).toEqual(original);
   detail.properties.products.shakemap[0].id = 'product:cat50-public-revised';
   detail.properties.products.shakemap[0].updateTime = Date.parse('2026-10-27T12:00:00.000Z');
+  await openEvidence(page);
   grid = grid.replace('shakemap_version="1"', 'shakemap_version="2"').replace('6 36 -118', '3 36 -118');
-  await inspector.getByRole('button', { name: 'Check source for updates', exact: true }).click();
+  await openEvidence(page);await inspector.getByRole('button', { name: 'Check source for updates', exact: true }).click();
   const pending = inspector.getByRole('region', { name: 'Captured update to apply' });
   await expect(pending).toContainText('product:cat50-public-revised');
   expect(await exportedRecord()).toEqual(original);
+  await openEvidence(page);
   await pending.getByRole('button', { name: 'Apply selected evidence as new version', exact: true }).click();
   const revised = await exportedRecord();
   expect(revised.record).toMatchObject({ caseId: original.record.caseId, version: 2, previousId: original.record.id,

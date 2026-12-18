@@ -139,7 +139,8 @@ test('values stay currency grouped and unknown last; structured map filters comp
   await expect(table.locator('tr.exposure-selected')).toContainText('Bravo');
   await page.getByRole('searchbox', { name: 'Find a location', exact: true }).fill('missing');
   await expect(table.locator('tbody tr')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Location details', exact: true }).click();
+  const detailsToggle = page.getByRole('button', { name: 'Location details', exact: true });
+  if (await detailsToggle.getAttribute('aria-expanded') !== 'true') await detailsToggle.click();
   const retained = page.getByRole('complementary', { name: 'Selected insured location', exact: true });
   await expect(retained.getByRole('heading', { name: 'Bravo', exact: true })).toBeVisible();
   await expect(retained).toContainText('This location is outside your current filters');

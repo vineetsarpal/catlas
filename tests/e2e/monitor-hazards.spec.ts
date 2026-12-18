@@ -210,7 +210,7 @@ test('map filters persist in the sidebar and retain their existing scopes',async
   let filters=page.getByRole('group',{name:'Map filters',exact:true});
   await expect(filters).toBeVisible();
   await expect(page.getByText('Preview',{exact:true})).toHaveCount(0);
-  const mapControls=page.getByLabel('Map controls',{exact:true});
+  const mapControls=page.getByRole('region',{name:'Live hazards and portfolio map',exact:true}).getByLabel('Map controls',{exact:true});
   await expect(mapControls.locator('.exposure-layer-menu > summary')).toHaveText(['Appearance']);
   await filters.getByRole('switch',{name:'Relevant to portfolio',exact:true}).check();
   await filters.getByRole('switch',{name:'Watchlist items',exact:true}).check();

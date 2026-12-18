@@ -9,7 +9,7 @@ test('standalone wind is disabled even with a retained enabled preference',async
   test.skip(configured,'Standalone build check');
   const requests:string[]=[];page.on('request',request=>{if(/wind|noaa-gfs/.test(request.url()))requests.push(request.url());});
   await page.goto('/?mode=monitor');
-  await page.getByText('Layers',{exact:true}).click();
+  await page.getByRole('navigation',{name:'Monitor tools',exact:true}).getByRole('button',{name:'Layers',exact:true}).click();
   const wind=page.getByRole('switch',{name:'Wind',exact:true});
   await expect(wind).toBeDisabled();await expect(wind).not.toBeChecked();
   await expect(page.getByRole('region',{name:'Wind display'})).toContainText('Wind requires the Catlas backend.');
@@ -33,7 +33,7 @@ test('backend metadata failure can retry, then grid failure is explicit',async({
     return route.fulfill({body:bytes,contentType:'application/octet-stream',headers:{'X-Wind-Metadata':JSON.stringify({nx:360,ny:181,lo1:0,la1:90,dx:1,dy:1,runAt,validAt:runAt,sourceURL:'https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261019/18/atmos/gfs.t18z.pgrb2.1p00.f000',decodeMs:1})}});
   });
   await page.goto('/?mode=monitor');
-  await page.getByText('Layers',{exact:true}).click();
+  await page.getByRole('navigation',{name:'Monitor tools',exact:true}).getByRole('button',{name:'Layers',exact:true}).click();
   await expect(page.getByRole('switch',{name:'Wind',exact:true})).toBeEnabled();
   await expect(page.getByRole('region',{name:'Wind display'})).toContainText('Wind unavailable: Monitor backend unavailable (503)');
   failMetadata=false;

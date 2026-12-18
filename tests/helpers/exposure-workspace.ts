@@ -9,6 +9,11 @@ export async function openHistory(page: Page) {
   await closeDialog(page);
   await page.getByRole('button', { name: 'History', exact: true }).click();
 }
+export async function openEvents(page: Page) {
+  await closeDialog(page);
+  const events = page.getByRole('button', { name: 'Events', exact: true });
+  if (await events.getAttribute('aria-expanded') !== 'true') await events.click();
+}
 export async function openPortfolio(page: Page) {
   await closeDialog(page);
   await page.getByRole('button', { name: 'Portfolio', exact: true }).click();
@@ -30,10 +35,8 @@ export async function openLocations(page: Page) {
     await views.getByRole('button',{name:'Locations',exact:true}).click();
     return;
   }
-  for (const name of ['Close side panel','Close location details','Close evidence']) {
-    const close=page.getByRole('button',{name,exact:true});
-    if(await close.isVisible())await close.click();
-  }
+  // Desktop panels can coexist with the table. Resuming a case may dismiss
+  // them asynchronously, so do not race that transition to click a close button.
   const table = page.getByRole('button', { name: 'Locations', exact: true });
   if (await table.getAttribute('aria-expanded') !== 'true') await table.click();
 }
@@ -47,6 +50,10 @@ export async function openExport(page: Page) {
 export async function openEvidence(page: Page) {
   const button=page.getByRole('button',{name:/^Evidence [＋+−]$/,exact:true});
   const views=page.getByRole('group',{name:'Location view',exact:true});
+  // Mobile tools and evidence share the panel area. Dismiss the tool first so
+  // its panel-change effect cannot close evidence immediately after opening it.
+  const close=page.getByRole('button',{name:'Close side panel',exact:true});
+  if(await views.isVisible() && await close.isVisible())await close.click();
   if(!await button.isVisible() && await views.isVisible())await views.getByRole('button',{name:'Map',exact:true}).click();
   if(await button.getAttribute('aria-expanded')!=='true')await button.click();
 }
